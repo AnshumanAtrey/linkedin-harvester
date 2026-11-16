@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "linkedin-harvester": {
+      "url": "https://mcp.apify.com?tools=anshumanatrey/linkedin-harvester",
+      "headers": {
+        "Authorization": "Bearer <YOUR_APIFY_TOKEN>"
+      }
+    }
+  }
+}
