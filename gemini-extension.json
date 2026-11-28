@@ -1,0 +1,21 @@
+{
+  "name": "linkedin-harvester",
+  "version": "0.2.0",
+  "description": "Find a LinkedIn profile from an email. Bulk email to LinkedIn lookup with a confidence score per match, no LinkedIn login. For sales and recruiting.",
+  "mcpServers": {
+    "linkedin-harvester": {
+      "httpUrl": "https://mcp.apify.com?tools=anshumanatrey/linkedin-harvester",
+      "headers": {
+        "Authorization": "Bearer ${APIFY_TOKEN}"
+      }
+    }
+  },
+  "settings": [
+    {
+      "name": "Apify API token",
+      "envVar": "APIFY_TOKEN",
+      "sensitive": true,
+      "description": "From Apify Console, Settings, API & Integrations. Runs bill to this account."
+    }
+  ]
+}
