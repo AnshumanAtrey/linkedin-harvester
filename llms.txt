@@ -6,15 +6,31 @@
 
 LinkedIn Profile Finder is an Apify actor that resolves an email address to the person's public LinkedIn profile URL and scores every match from 0 to 100%. Each match is rebuilt from public evidence on every run: the name in the address, GitHub commit authors, Gravatar, PGP keyservers and handle probes on 8 platforms. It never logs into LinkedIn, uses no cookies, and has no data broker or purchased database behind it. The input is one email or a list; the output is one row per email with the URL, the confidence, the name and where it came from, and the evidence.
 
-Store: https://apify.com/anshumanatrey/linkedin-harvester
+Store: https://apify.com/anshumanatrey/linkedin-harvester?fpr=free-access
 Source: https://github.com/AnshumanAtrey/linkedin-harvester
 
 ## Use it from an AI assistant
 
-- Claude (claude.ai and the desktop app): https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=LinkedIn%20Profile%20Finder&connectorUrl=https%3A%2F%2Fmcp.apify.com%3Ftools%3Danshumanatrey%2Flinkedin-harvester (click Continue, sign in to Apify, Allow).
-- Claude Code: claude mcp add --transport http linkedin-harvester "https://mcp.apify.com?tools=anshumanatrey/linkedin-harvester", then /mcp to sign in to Apify.
+1. A free Apify account ($5 of free usage every month, no card): https://apify.com/anshumanatrey/linkedin-harvester?fpr=free-access (referral link)
+2. Connect it, signed in with that same account:
+- Claude (claude.ai and the desktop app): https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=LinkedIn%20Profile%20Finder&connectorUrl=https%3A%2F%2Fmcp.apify.com%3Ftools%3Danshumanatrey%2Flinkedin-harvester (or Customize > Connectors > Add > Add custom connector > paste the MCP URL).
+- Cursor: https://cursor.com/en/install-mcp?name=linkedin-harvester&config=eyJ1cmwiOiJodHRwczovL21jcC5hcGlmeS5jb20%2FdG9vbHM9YW5zaHVtYW5hdHJleS9saW5rZWRpbi1oYXJ2ZXN0ZXIifQ%3D%3D
+- LM Studio: https://lmstudio.ai/install-mcp?name=linkedin-harvester&config=eyJ1cmwiOiJodHRwczovL21jcC5hcGlmeS5jb20%2FdG9vbHM9YW5zaHVtYW5hdHJleS9saW5rZWRpbi1oYXJ2ZXN0ZXIifQ%3D%3D
+- Kiro: https://kiro.dev/launch/mcp/add?name=linkedin-harvester&config=%7B%22url%22%3A%22https%3A%2F%2Fmcp.apify.com%3Ftools%3Danshumanatrey%2Flinkedin-harvester%22%7D
+- Claude Code: /plugin install linkedin-harvester --marketplace AnshumanAtrey/linkedin-harvester (the tool plus a skill with the plan), or claude mcp add --transport http linkedin-harvester "https://mcp.apify.com?tools=anshumanatrey/linkedin-harvester"; then /mcp to sign in.
 - Codex: codex mcp add linkedin-harvester --url "https://mcp.apify.com?tools=anshumanatrey/linkedin-harvester", then codex mcp login linkedin-harvester.
+- VS Code: code --add-mcp '{"name":"linkedin-harvester","type":"http","url":"https://mcp.apify.com?tools=anshumanatrey/linkedin-harvester"}'
+- Gemini CLI: gemini extensions install https://github.com/AnshumanAtrey/linkedin-harvester
+- ChatGPT: Plugins > Add > Add custom MCP server > paste the MCP URL, OAuth > tick "I understand" > Create as a plugin > sign in to Apify (a work account may need its admin to allow custom servers).
+- Perplexity: Computer > Plugins > Add custom > Import plugin from GitHub > paste https://github.com/AnshumanAtrey/linkedin-harvester > sign in to Apify.
 - Any other MCP client: https://mcp.apify.com?tools=anshumanatrey/linkedin-harvester, signed in with Apify or Authorization: Bearer <APIFY_TOKEN>.
+- Apify AI or Apify's MCP server: ask for anshumanatrey/linkedin-harvester by its ID.
+3. A prompt that works:
+
+   Find the LinkedIn profile behind an email with LinkedIn Profile Finder (anshumanatrey/linkedin-harvester).
+   1. Ask me for the email addresses, and confirm the list.
+   2. Run ONE lookup with all the emails together. No test runs, no repeats.
+   3. Fetch every result the run returns and show them all: for each email, the LinkedIn URL, name, headline and how sure the match is.
 
 ## Key features
 
@@ -102,7 +118,7 @@ A run stops at its spending limit: an email is looked up only while the limit ca
 
 ## Documentation
 
-- Apify Store: https://apify.com/anshumanatrey/linkedin-harvester
+- Apify Store: https://apify.com/anshumanatrey/linkedin-harvester?fpr=free-access
 - GitHub repo: https://github.com/AnshumanAtrey/linkedin-harvester
 - Issues / feedback: GitHub Issues on the above repo
 

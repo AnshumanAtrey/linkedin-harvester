@@ -1,0 +1,14 @@
+{
+  "name": "linkedin-harvester",
+  "owner": {
+    "name": "Anshuman Atrey",
+    "url": "https://apify.com/anshumanatrey"
+  },
+  "plugins": [
+    {
+      "name": "linkedin-harvester",
+      "source": "./",
+      "description": "Find a LinkedIn profile from an email. Bulk email to LinkedIn lookup with a confidence score per match, no LinkedIn login. For sales and recruiting."
+    }
+  ]
+}

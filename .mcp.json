@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "linkedin-harvester": {
+      "type": "http",
+      "url": "https://mcp.apify.com?tools=anshumanatrey/linkedin-harvester"
+    }
+  }
+}

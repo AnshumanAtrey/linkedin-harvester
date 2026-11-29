@@ -1,0 +1,13 @@
+{
+  "name": "linkedin-harvester",
+  "displayName": "LinkedIn Profile Finder - Email to LinkedIn URL Lookup",
+  "description": "Find a LinkedIn profile from an email. Bulk email to LinkedIn lookup with a confidence score per match, no LinkedIn login. For sales and recruiting.",
+  "version": "0.2.0",
+  "author": {
+    "name": "Anshuman Atrey",
+    "url": "https://apify.com/anshumanatrey"
+  },
+  "homepage": "https://apify.com/anshumanatrey/linkedin-harvester",
+  "repository": "https://github.com/AnshumanAtrey/linkedin-harvester",
+  "license": "MIT"
+}
