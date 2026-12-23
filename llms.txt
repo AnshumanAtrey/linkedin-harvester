@@ -4,7 +4,7 @@
 
 ## Summary
 
-LinkedIn Profile Finder is an Apify actor that resolves an email address to the person's public LinkedIn profile URL and scores every match from 0 to 100%. Each match is rebuilt from public evidence on every run: the name in the address, GitHub commit authors, Gravatar, PGP keyservers and handle probes on 8 platforms. It never logs into LinkedIn, uses no cookies, and has no data broker or purchased database behind it. The input is one email or a list; the output is one row per email with the URL, the confidence, the name and where it came from, and the evidence.
+LinkedIn Profile Finder is an Apify actor that resolves an email address to the person's public LinkedIn profile URL and scores every match from 0 to 100%. Google search is built in, so it needs no API key: the name and company behind the email are searched on Google for the matching LinkedIn profile, and GitHub commit authors, Gravatar, PGP keyservers and the company's own website add to the evidence. It never logs into LinkedIn, uses no cookies, and has no data broker or purchased database behind it. The input is one email or a list; the output is one row per email with the URL, the confidence, the person's name and headline, and the evidence.
 
 Store: https://apify.com/anshumanatrey/linkedin-harvester?fpr=free-access
 Source: https://github.com/AnshumanAtrey/linkedin-harvester
@@ -34,22 +34,22 @@ Source: https://github.com/AnshumanAtrey/linkedin-harvester
 
 ## Key features
 
-- Email in, best-match LinkedIn URL out, with a 0 to 100% confidence score on every row.
-- Every row shows its evidence: where the name came from (the address, a GitHub commit, Gravatar) and on how many platforms the handle was confirmed.
+- Email in, best-match LinkedIn URL out, with the person's name, their headline and a 0 to 100% confidence score on every row.
+- Every row shows its evidence: the Google result that matched, and whether the name, the company or the profile's own address agrees with the email.
 - A miss is a clean miss: role mailboxes (info@, support@, sales@) are skipped, and an address with no candidate returns found: false instead of a confident guess.
-- Possible matches, between 50% and your gate, come back with their score and no match fee, for you to verify.
-- Bulk or one-off: a single address or thousands, one result row each.
-- Works with no API keys; free Brave Search and Groq keys widen coverage.
+- Possible matches, below your gate, come back with their score and no match fee, for you to verify.
+- Bulk or one-off: a single address or thousands, one result row each, in the order of the list. 24 emails are looked up at a time, about 5,400 an hour at the 2 GB default.
+- Works with no API keys: Google search is built in. Free Brave Search and Groq keys are optional extras.
 
 ## Input keys
 
 - Email address (email): a single address for a quick one-off.
-- Emails (bulk) (emails): one email per row, or several separated by commas.
-- AI assistance (aiMode): regex (no AI, clear matches only), balanced (the default, AI only on uncertain matches) or full (AI on every email, needs a Groq key).
-- Minimum confidence to scrape (%) (minConfidencePct): the confidence gate, 80 by default.
-- Check public profiles (recommended) (deepEnrich): on by default; GitHub, Gravatar, PGP keyservers and 8 platforms' handles.
-- Scrape the matched profile (scrapeProfiles): off by default; fetches the full profile after a confident match and needs a Bright Data key.
-- Run mode (runMode): incremental (the default, free resolvers only) or backfill (adds the paid Findymail fallback for misses).
+- Emails to look up (emails): one email per row, or several separated by commas.
+- AI assistance (aiMode): works only with your own Groq key; without one every choice gives the same result. regex (no AI), balanced (the default, AI when unsure) or full (AI on every match).
+- Match needed (minConfidencePct): the confidence gate in percent, 80 by default.
+- Check public profiles (deepEnrich): on by default; also looks the address up on GitHub, Gravatar and PGP keyservers, and checks its handle on 8 platforms.
+- Read the profile (scrapeProfiles): off by default; fetches the full profile after a confident match and needs a Bright Data key.
+- Run mode (runMode): incremental (the default, free sources only) or backfill (adds the paid Findymail fallback for misses).
 - Optional keys: Groq API key (groqApiKey), Brave Search API key (braveApiKey), Google Custom Search key (googleCseKey) and CX id (googleCseCx), Bright Data API key (brightdataApiKey), Findymail API key (findymailApiKey).
 
 ## Pricing
@@ -81,7 +81,7 @@ A run stops at its spending limit: an email is looked up only while the limit ca
 ## When NOT to use
 
 - The user needs the full LinkedIn profile without a Bright Data key: the URL is resolved from public evidence, not read from LinkedIn, which login-walls its pages.
-- The addresses are personal ones with no public developer or social footprint: those usually stay unresolved.
+- The addresses are mostly personal ones (gmail.com): about 1 in 6 gets a confident match from the address alone, more when the people are on GitHub or Gravatar.
 - The list is role mailboxes (info@, support@, sales@): they are skipped by design.
 
 ## Sample input
@@ -97,16 +97,18 @@ A run stops at its spending limit: an email is looked up only while the limit ca
 
 ```json
 {
-  "email": "anshumanatrey@gmail.com",
+  "email": "satya.nadella@microsoft.com",
   "found": true,
-  "linkedin_url": "https://www.linkedin.com/in/anshumanatrey",
-  "confidence": 0.97,
+  "linkedin_url": "https://www.linkedin.com/in/satyanadella",
+  "confidence": 0.92,
   "passes_gate": true,
   "gate_threshold": 0.8,
-  "derived_name": "Anshuman Atrey",
-  "name_source": "github_commit",
-  "source": "handle_pivot",
-  "evidence": "handle 'anshumanatrey' confirmed on 4 platform(s) -> likely LinkedIn slug"
+  "derived_name": "Satya Nadella",
+  "name_source": "linkedin",
+  "headline": "Chairman and CEO at Microsoft",
+  "company": "Microsoft",
+  "source": "google",
+  "evidence": "Google result \"Satya Nadella - Chairman and CEO at Microsoft\": the profile's own address is the same as the part before the @"
 }
 ```
 
@@ -114,7 +116,7 @@ A run stops at its spending limit: an email is looked up only while the limit ca
 
 - vs oday/mawsool-email-linkedin-lookup ($0.002 per email looked up): cheaper per email; this actor charges a match only above your confidence gate and shows the evidence behind it.
 - vs b2bsearch/email-to-linkedin ($0.0032 per profile found, misses free): cheaper per found profile; this actor returns possible matches with their score for free and skips role mailboxes.
-- vs data-broker enrichment: no purchased database; every match is rebuilt from public developer and social profiles on each run.
+- vs data-broker enrichment: no purchased database; every email is looked up live on each run.
 
 ## Documentation
 
@@ -128,4 +130,4 @@ Anshuman Atrey (https://github.com/AnshumanAtrey), who publishes a portfolio of 
 
 ## Last updated
 
-2026-10-30
+2026-12-24
