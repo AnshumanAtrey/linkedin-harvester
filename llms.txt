@@ -1,10 +1,10 @@
 # LinkedIn Profile Finder - Email to LinkedIn URL Lookup
 
-> Turn an email address into the person's public LinkedIn profile, with a confidence score on every match.
+> Turn an email address into the person's public LinkedIn profile, with a confidence score on every match and the public details of the person.
 
 ## Summary
 
-LinkedIn Profile Finder is an Apify actor that resolves an email address to the person's public LinkedIn profile URL and scores every match from 0 to 100%. Google search is built in, so it needs no API key: the name and company behind the email are searched on Google for the matching LinkedIn profile, and GitHub commit authors, Gravatar, PGP keyservers and the company's own website add to the evidence. It never logs into LinkedIn, uses no cookies, and has no data broker or purchased database behind it. The input is one email or a list; the output is one row per email with the URL, the confidence, the person's name and headline, and the evidence.
+LinkedIn Profile Finder is an Apify actor that resolves an email address to the person's public LinkedIn profile URL and scores every match from 0 to 100%. Google search is built in, so it needs no API key: the name and company behind the email are searched on Google for the matching LinkedIn profile, and GitHub commit authors, Gravatar, PGP keyservers and the company's own website add to the evidence. It never logs into LinkedIn, uses no cookies, and has no data broker or purchased database behind it. The input is one email or a list; the output is one row per email with the URL, the confidence, the person's name and headline, the evidence, and the profile details that are public without a login (job title, company, place, followers, school, websites and more).
 
 Store: https://apify.com/anshumanatrey/linkedin-harvester?fpr=free-access
 Source: https://github.com/AnshumanAtrey/linkedin-harvester
@@ -38,7 +38,8 @@ Source: https://github.com/AnshumanAtrey/linkedin-harvester
 - Every row shows its evidence: the Google result that matched, and whether the name, the company or the profile's own address agrees with the email.
 - A miss is a clean miss: role mailboxes (info@, support@, sales@) are skipped, and an address with no candidate returns found: false instead of a confident guess.
 - Possible matches, below your gate, come back with their score and no match fee, for you to verify.
-- Bulk or one-off: a single address or thousands, one result row each, in the order of the list. 24 emails are looked up at a time, about 5,400 an hour at the 2 GB default.
+- Reads the profile: every match comes with the public details of the person in `profile`. LinkedIn opens about 4 in 10 pages without a login (154 of 360 measured); for the others the details are what Google shows, and `note` says so.
+- Bulk or one-off: a single address or thousands, one result row each, in the order of the list. 24 emails are looked up at a time, about 4,700 an hour at the 2 GB default (5,400 with Read the profile off).
 - Works with no API keys: Google search is built in. Free Brave Search and Groq keys are optional extras.
 
 ## Input keys
@@ -48,9 +49,9 @@ Source: https://github.com/AnshumanAtrey/linkedin-harvester
 - AI assistance (aiMode): works only with your own Groq key; without one every choice gives the same result. regex (no AI), balanced (the default, AI when unsure) or full (AI on every match).
 - Match needed (minConfidencePct): the confidence gate in percent, 80 by default.
 - Check public profiles (deepEnrich): on by default; also looks the address up on GitHub, Gravatar and PGP keyservers, and checks its handle on 8 platforms.
-- Read the profile (scrapeProfiles): off by default; fetches the full profile after a confident match and needs a Bright Data key.
+- Read the profile (scrapeProfiles): on by default; adds job title, company, place, followers, school, websites, languages, certifications and more to every match. No key and no extra charge. Off gives only the URL, the name and the headline.
 - Run mode (runMode): incremental (the default, free sources only) or backfill (adds the paid Findymail fallback for misses).
-- Optional keys: Groq API key (groqApiKey), Brave Search API key (braveApiKey), Google Custom Search key (googleCseKey) and CX id (googleCseCx), Bright Data API key (brightdataApiKey), Findymail API key (findymailApiKey).
+- Optional keys: Groq API key (groqApiKey), Brave Search API key (braveApiKey), Google Custom Search key (googleCseKey) and CX id (googleCseCx), Findymail API key (findymailApiKey).
 
 ## Pricing
 
@@ -58,7 +59,7 @@ PAY_PER_EVENT model, platform compute included:
 
 - Run start: $0.01, once per run
 - Email checked: $0.005 per email, found or not
-- Confident match: $0.02, only when a URL clears your confidence gate (80% by default)
+- Confident match: $0.02, only when a URL clears your confidence gate (80% by default); the profile details are included
 
 On paid Apify plans the email and match fees are 10% less on Scale ($0.0045 and $0.018) and 20% less on Business and above ($0.004 and $0.016). The run start fee is the same on every plan.
 
@@ -80,7 +81,7 @@ A run stops at its spending limit: an email is looked up only while the limit ca
 
 ## When NOT to use
 
-- The user needs the full LinkedIn profile without a Bright Data key: the URL is resolved from public evidence, not read from LinkedIn, which login-walls its pages.
+- The user needs everybody's complete job history: LinkedIn hides earlier employers and job titles from visitors without a login, so only about 1 in 15 open pages shows them.
 - The addresses are mostly personal ones (gmail.com): about 1 in 6 gets a confident match from the address alone, more when the people are on GitHub or Gravatar.
 - The list is role mailboxes (info@, support@, sales@): they are skipped by design.
 
@@ -108,7 +109,18 @@ A run stops at its spending limit: an email is looked up only while the limit ca
   "headline": "Chairman and CEO at Microsoft",
   "company": "Microsoft",
   "source": "google",
-  "evidence": "Google result \"Satya Nadella - Chairman and CEO at Microsoft\": the profile's own address is the same as the part before the @"
+  "evidence": "Google result \"Satya Nadella - Chairman and CEO at Microsoft\": the profile's own address is the same as the part before the @",
+  "profile": {
+    "read_from": "LinkedIn page",
+    "name": "Satya Nadella",
+    "job_title": "Chairman and CEO",
+    "company": "Microsoft",
+    "company_url": "https://www.linkedin.com/company/microsoft",
+    "location": "Redmond, Washington, United States",
+    "country": "US",
+    "followers": 12434993,
+    "experience": [{"name": "Chairman and CEO", "detail": "Microsoft", "dates": "Feb 2014 - Present 12 years 11 months"}]
+  }
 }
 ```
 

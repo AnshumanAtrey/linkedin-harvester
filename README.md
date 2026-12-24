@@ -5,7 +5,7 @@
 This repo is the public home of the [LinkedIn Profile Finder - Email to LinkedIn URL Lookup](https://apify.com/anshumanatrey/linkedin-harvester?fpr=free-access) actor on Apify: its docs, API examples in [`examples/`](examples), MCP setup and issues. The actor runs on Apify; its source code is private.
 In Gemini CLI: `gemini extensions install https://github.com/AnshumanAtrey/linkedin-harvester` (asks for your Apify API token). Links to apify.com on this page carry a referral code that credits the author.
 
-Turn an email address into the person's public LinkedIn profile, with a confidence score on every match. Paste one email or a whole list and get back a clean table of LinkedIn URLs for your CRM, outreach or recruiting pipeline. **No LinkedIn login, no cookies, nothing tied to your account.**
+Turn an email address into the person's public LinkedIn profile, with a confidence score on every match and the details on the profile. Paste one email or a whole list and get back a clean table of LinkedIn URLs, headlines and public profile details for your CRM, outreach or recruiting pipeline. **No LinkedIn login, no cookies, nothing tied to your account.**
 
 Use it as a reverse email lookup, an email to LinkedIn API or a lead enrichment step from the Apify Console, the Apify API, Python, JavaScript, n8n, Make or an AI agent, and export the rows as JSON, CSV or Excel. Available as an [Apify Actor](https://apify.com/anshumanatrey/linkedin-harvester?fpr=free-access). $0.005 per email checked plus $0.02 per confident match. Works with no API keys: Google search is built in. Free Brave Search and Groq keys are optional extras.
 
@@ -63,11 +63,12 @@ Pay per event.
 ## What does it do?
 
 - **Email in, best-match LinkedIn URL out**, with the person's name, their headline and a 0 to 100% confidence score on every row, so you know which matches to trust.
+- **The profile is read for you.** A match comes with what is public about the person, such as company, place, followers, job title, school, websites, languages and certifications. No LinkedIn login, no key, no extra charge. How much there is depends on the person: [what comes with a match](#what-details-come-with-a-match).
 - **Google search built in.** The name and company behind an email are searched on Google for the matching LinkedIn profile. No search key, no AI key.
 - **Bulk or one-off.** A single address or thousands, one result row each, in the order of your list.
 - **Pay for results.** Half a cent per email checked; the match fee applies only when a URL clears your confidence gate.
-- **Public information only.** Google results, GitHub commit authors, Gravatar, PGP keyservers and the company's own website. No data broker, no private database.
-- **Account-safe.** It never logs into LinkedIn or touches your session, so there is nothing to get flagged.
+- **Public information only.** Google results, public LinkedIn pages, GitHub commit authors, Gravatar, PGP keyservers and the company's own website. No data broker, no private database.
+- **Account-safe.** It never logs into LinkedIn or touches your session, so there is nothing to get flagged. Profiles are opened the way a visitor without an account sees them.
 
 ## How is it different from other email to LinkedIn finders?
 
@@ -91,13 +92,13 @@ Pay per event. Platform compute is included in the prices.
 |---|---|---|
 | Run start | $0.01 | Once per run |
 | Email checked | $0.005 | Once per email, found or not |
-| Confident match | $0.02 | Only when a URL clears your confidence gate (80% by default) |
+| Confident match | $0.02 | Only when a URL clears your confidence gate (80% by default). The profile details are included |
 
 On paid Apify plans the email and match fees are 10% less on Scale ($0.0045 and $0.018) and 20% less on Business and above ($0.004 and $0.016). The run start fee is the same on every plan.
 
 | Job (Free and Starter price) | Cost |
 |---|---|
-| The 5-email run below (3 confident matches) | $0.095 |
+| The 5 emails below (3 confident matches) | $0.095 |
 | 1 email, confident match | $0.035 |
 | 100 emails, 30 confident matches | $1.11 |
 | 1,000 emails, 250 confident matches | $10.01 |
@@ -130,12 +131,11 @@ Only the emails are needed; every other field has a working default.
 | Match needed (`minConfidencePct`) | No | The confidence gate, 80 by default. Only matches at or above it are charged as confident |
 | Check public profiles (`deepEnrich`) | No | On by default. Also looks the address up on GitHub, Gravatar and PGP keyservers, and checks its handle on 8 platforms. A full name or a LinkedIn link found there makes a match surer |
 | AI assistance (`aiMode`) | No | Works only with your own Groq key; without one, every choice gives the same result. `regex` (no AI), `balanced` (default: AI when unsure) or `full` (AI on every match) |
-| Read the profile (`scrapeProfiles`) | No | Off by default. Fetches the full LinkedIn profile after a confident match; needs a Bright Data key |
+| Read the profile (`scrapeProfiles`) | No | On by default. Adds the public details of the person to every match: see [what comes with a match](#what-details-come-with-a-match). Turn it off to get only the URL, the name and the headline |
 | Run mode (`runMode`) | No | `incremental` (default, free sources only) or `backfill` (also the paid Findymail fallback for misses) |
 | Groq API key (`groqApiKey`) | No | Your own free key for the AI steps above |
 | Brave Search API key (`braveApiKey`) | No | Not needed, Google search is built in. With your own free Brave Search key, Brave is searched before Google |
 | Google search key (`googleCseKey`) and CX (`googleCseCx`) | No | Legacy alternative to the Brave key |
-| Bright Data API key (`brightdataApiKey`) | No | Needed only for Read the profile |
 | Findymail API key (`findymailApiKey`) | No | Needed only for Backfill mode |
 
 Example input:
@@ -149,19 +149,19 @@ Example input:
 
 ## What does the output look like?
 
-This is the real dataset from a run on 2026-12-24 (build 0.2.27, no API keys, default settings): five emails in 11 seconds. `test.person@stripe.com` is invented on purpose.
+Five of the six rows of a run on 2026-12-24 (build 0.2.29, no API keys, default settings, 26 seconds); the sixth was the maintainer's own address. `test.person@stripe.com` is invented on purpose.
 
-| Email | Found | LinkedIn URL | Confidence | Confident | Name | Headline |
-|---|---|---|---|---|---|---|
-| satya.nadella@microsoft.com | yes | linkedin.com/in/satyanadella | 92% | yes | Satya Nadella | Chairman and CEO at Microsoft |
-| jensen.huang@nvidia.com | yes | linkedin.com/in/jenhsunhuang | 95% | yes | Jensen Huang | NVIDIA |
-| lisa.su@amd.com | yes | linkedin.com/in/lisasu-amd | 95% | yes | Lisa Su | Chair & CEO at AMD |
-| test.person@stripe.com | no | | 0% | no | | |
-| info@stripe.com | no | | 0% | no | | |
+| Email | LinkedIn URL | Confidence | Name | Headline | Company | Place | Followers |
+|---|---|---|---|---|---|---|---|
+| satya.nadella@microsoft.com | linkedin.com/in/satyanadella | 92% | Satya Nadella | Chairman and CEO at Microsoft | Microsoft | Redmond, Washington, United States | 12,434,993 |
+| jensen.huang@nvidia.com | linkedin.com/in/jenhsunhuang | 95% | Jensen Huang | NVIDIA | NVIDIA | Los Altos, California, United States | 2,720,378 |
+| lisa.su@amd.com | linkedin.com/in/lisasu-amd | 95% | Lisa Su | Chair & CEO at AMD | AMD | Austin, Texas, United States | 249,600 |
+| test.person@stripe.com | | 0% | | | | | |
+| info@stripe.com | | 0% | | | | | |
 
-**Confident** means the row cleared the 80% gate. Those are the only rows that carry the match fee. A possible match, where the name fits but nothing else ties the profile to the email, comes back at 45%, free, for you to verify before use.
+Rows at or above the 80% gate are **confident**: only those carry the match fee, and `passes_gate` is `true` on them. A possible match, where the name fits but nothing else ties the profile to the email, comes back at 45%, free, for you to verify before use.
 
-One row as JSON (`signals` holds the clues found on the way):
+One row as JSON, shortened (`signals`, the clues found on the way, and the person's own "about" text are left out here):
 
 ```json
 {
@@ -177,16 +177,46 @@ One row as JSON (`signals` holds the clues found on the way):
   "company": "Microsoft",
   "source": "google",
   "evidence": "Google result \"Satya Nadella - Chairman and CEO at Microsoft\": the profile's own address is the same as the part before the @",
-  "signals": {
-    "handles": ["satyanadella", "satya-nadella"],
-    "confirmed_socials": ["GitHub: https://github.com/satyanadella", "YouTube: https://www.youtube.com/@satyanadella"]
+  "profile": {
+    "read_from": "LinkedIn page",
+    "name": "Satya Nadella",
+    "job_title": "Chairman and CEO",
+    "company": "Microsoft",
+    "company_url": "https://www.linkedin.com/company/microsoft",
+    "location": "Redmond, Washington, United States",
+    "country": "US",
+    "school": "The University of Chicago Booth School of Business",
+    "followers": 12434993,
+    "websites": ["https://snscratchpad.com/"],
+    "experience": [
+      {"name": "Chairman and CEO", "detail": "Microsoft", "dates": "Feb 2014 - Present 12 years 11 months"},
+      {"name": "Member Board Of Trustees", "detail": "University of Chicago", "dates": "2018 - Present 8 years"}
+    ],
+    "education": [
+      {"name": "The University of Chicago Booth School of Business", "dates": "1994 - 1996"}
+    ]
   }
+}
+```
+
+LinkedIn asks for a login on Lisa Su's page, so her `profile` holds what Google shows and says so:
+
+```json
+{
+  "read_from": "search result",
+  "name": "Lisa Su",
+  "job_title": "Chair & CEO",
+  "location": "Austin, Texas, United States",
+  "company": "AMD",
+  "followers": 249600,
+  "search_text": "As chair and chief executive officer at AMD, I am leading AMD's transformation into the industry's high-performance and adaptive computing leader, ...",
+  "note": "LinkedIn shows this page only after a login"
 }
 ```
 
 ## How fast is it?
 
-24 emails are looked up at a time: 1,198 emails took 13 minutes at the 2 GB default, about 5,400 an hour. A single email takes 5 to 20 seconds.
+24 emails are looked up at a time. 1,198 emails took 13 minutes at the 2 GB default with Read the profile off, about 5,400 an hour. Reading takes about 5 seconds per confident match, so with it on expect about 4,700 an hour. A single email takes 5 to 25 seconds.
 
 A run has a time limit of 1 hour unless you change it. A list too long for it stops cleanly just before, with every row so far, and the run says where it stopped; raise the timeout in the run options for more.
 
@@ -210,9 +240,26 @@ Expect your list to land between the first three rows and the last one: the more
 - **Several people who fit equally well** never get a confident match. One comes back as a possible match, free, when the company points to them; otherwise the row gives no link and says how many people fit.
 - **GitHub, Gravatar and PGP keys** often give the full name behind a short address like `jdoe@`, and sometimes the LinkedIn link itself.
 
+### What details come with a match?
+
+Everything that is public without a login, in `profile`. Measured on 2026-12-24 on 360 people whose profile is known: LinkedIn opened 154 of the pages (43%) and asked for a login on the others. What Google shows was counted on 75 of them.
+
+| Detail | Where it comes from | How often |
+|---|---|---|
+| Headline | Google | 98% of people |
+| Followers | Google or the page | 82%, on open pages always |
+| Place, company, usually the job title | Google | about 1 in 3 |
+| Place, current company, about, photo | Open page | 81 to 100% of open pages |
+| School | Open page | 77% |
+| Languages, certifications, projects | Open page | 50 to 68% |
+| Websites such as a blog, GitHub or portfolio | Open page | 42% |
+| All jobs and schools with dates | Open page | 6%: LinkedIn hides them for most people |
+
+`read_from` says whether the LinkedIn page was read or only the search result, and `note` says why a page was not. What the search shows about the person is in `search_text`, word for word.
+
 ### Does it log into LinkedIn?
 
-No. It never logs in, uses no cookies and touches no session. LinkedIn login-walls its pages, so a match is read from Google's result and other public pages, not from a fetched profile.
+No. It never logs in, uses no cookies and touches no session. The page of a confident match is opened as any visitor without an account would open it; where LinkedIn asks for a login, the page is left alone and you get what Google shows.
 
 ### How do I run it from Python or an AI agent?
 
@@ -239,7 +286,8 @@ It reads public information only. Use it for legitimate sales, recruiting, resea
 
 ## Limitations
 
-- A URL is resolved from public evidence, not read from LinkedIn, which login-walls its pages.
+- LinkedIn opens about 4 in 10 profiles without a login. The others come with what Google shows: the headline, mostly the followers, and for some the place, the company and the job title.
+- Even an open page hides the job titles and earlier employers of most people. Hidden values are left out, never guessed.
 - Up to 1 in 10 confident matches is not the exact profile, often a second profile of the same person or someone with the same name. Read the evidence before you act on a single row.
 - Personal emails resolve less often than work emails, unless the person is on GitHub or Gravatar.
 - Someone who is not on LinkedIn, or whose profile Google does not show, is usually not found.
