@@ -40,7 +40,7 @@ Source: https://github.com/AnshumanAtrey/linkedin-harvester
 - Possible matches, below your gate, come back with their score and no match fee, for you to verify.
 - Reads the profile: every match comes with the public details of the person in `profile`. LinkedIn opens about 4 in 10 pages without a login (154 of 360 measured); for the others the details are what Google shows, and `note` says so.
 - Bulk or one-off: a single address or thousands, one result row each, in the order of the list. 24 emails are looked up at a time, about 4,700 an hour at the 2 GB default (5,400 with Read the profile off).
-- Works with no API keys: Google search is built in. Free Brave Search and Groq keys are optional extras.
+- Works with no API keys: Google search is built in. Free Brave Search and Groq keys are optional extras. With your own Brave key, Brave is also asked about the emails Google does not settle: on 34 people whose profile is known, 15 confident matches instead of 13.
 
 ## Input keys
 
@@ -51,7 +51,7 @@ Source: https://github.com/AnshumanAtrey/linkedin-harvester
 - Check public profiles (deepEnrich): on by default; also looks the address up on GitHub, Gravatar and PGP keyservers, and checks its handle on 8 platforms.
 - Read the profile (scrapeProfiles): on by default; adds job title, company, place, followers, school, websites, languages, certifications and more to every match. No key and no extra charge. Off gives only the URL, the name and the headline.
 - Run mode (runMode): incremental (the default, free sources only) or backfill (adds the paid Findymail fallback for misses).
-- Optional keys: Groq API key (groqApiKey), Brave Search API key (braveApiKey), Google Custom Search key (googleCseKey) and CX id (googleCseCx), Findymail API key (findymailApiKey).
+- Optional keys: Groq API key (groqApiKey), Brave Search API key (braveApiKey), Findymail API key (findymailApiKey).
 
 ## Pricing
 

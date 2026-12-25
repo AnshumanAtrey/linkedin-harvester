@@ -134,8 +134,7 @@ Only the emails are needed; every other field has a working default.
 | Read the profile (`scrapeProfiles`) | No | On by default. Adds the public details of the person to every match: see [what comes with a match](#what-details-come-with-a-match). Turn it off to get only the URL, the name and the headline |
 | Run mode (`runMode`) | No | `incremental` (default, free sources only) or `backfill` (also the paid Findymail fallback for misses) |
 | Groq API key (`groqApiKey`) | No | Your own free key for the AI steps above |
-| Brave Search API key (`braveApiKey`) | No | Not needed, Google search is built in. With your own free Brave Search key, Brave is searched before Google |
-| Google search key (`googleCseKey`) and CX (`googleCseCx`) | No | Legacy alternative to the Brave key |
+| Brave Search API key (`braveApiKey`) | No | Not needed, Google search is built in. With your own free Brave Search key, Brave is also asked about the emails Google does not settle: [does it help?](#does-my-own-brave-key-help) |
 | Findymail API key (`findymailApiKey`) | No | Needed only for Backfill mode |
 
 Example input:
@@ -256,6 +255,12 @@ Everything that is public without a login, in `profile`. Measured on 2026-12-24 
 | All jobs and schools with dates | Open page | 6%: LinkedIn hides them for most people |
 
 `read_from` says whether the LinkedIn page was read or only the search result, and `note` says why a page was not. What the search shows about the person is in `search_text`, word for word.
+
+### Does my own Brave key help?
+
+A little. Google is searched for every email first; with your key, Brave is asked about the ones Google leaves open, one search each, and its results have to pass the same checks. Measured on 2026-12-25 on 34 people whose profile is known, from the address alone: 15 confident matches instead of 13.
+
+If Brave refuses the key or its quota runs out, the run goes on with Google and its status message says what Brave answered.
 
 ### Does it log into LinkedIn?
 
